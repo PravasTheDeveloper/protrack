@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, FolderKanban, DollarSign, Layers, LogOut, Folder, Users } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, DollarSign, Layers, LogOut, Folder, Users, ListTodo } from 'lucide-react';
 import { useFirestore } from '@/components/providers/FirestoreProvider';
 
 interface SidebarProps {
@@ -32,6 +32,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className = '', onNavigate }) => {
         { href: '/', label: 'Dashboard', icon: LayoutDashboard },
         { href: '/projects', label: 'Projects', icon: FolderKanban },
         { href: '/workfolder', label: 'Workfolder', icon: Folder },
+        { href: '/tasks', label: 'Tasks', icon: ListTodo },
         { href: '/financials', label: 'Financials', icon: DollarSign },
         { href: '/team', label: 'Team', icon: Users },
     ];

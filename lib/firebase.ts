@@ -2,6 +2,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getAnalytics, isSupported } from "firebase/analytics";
+import { getDatabase } from 'firebase/database';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -20,6 +21,7 @@ let app: any;
 let db: any;
 let auth: any;
 let analytics: any;
+let rtdb: any;
 const googleProvider = new GoogleAuthProvider();
 
 try {
@@ -31,6 +33,7 @@ try {
 
     db = getFirestore(app);
     auth = getAuth(app);
+    rtdb = getDatabase(app);
 
     // Initialize Analytics only on the client side
     if (typeof window !== 'undefined') {
@@ -51,4 +54,4 @@ try {
 const appId = firebaseConfig.projectId;
 const initialAuthToken = null; // No longer simulating canvas auth token
 
-export { app, db, auth, analytics, googleProvider, appId, initialAuthToken };
+export { app, db, auth, analytics, googleProvider, appId, initialAuthToken, rtdb };

@@ -6,6 +6,7 @@ import Badge from '../ui/Badge';
 import { Calendar, Eye, Edit2, Trash2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { Project } from '@/hooks/useFirestoreSync';
+import { useRouter } from 'next/navigation';
 
 interface ProjectCardProps {
     project: Project;
@@ -16,6 +17,7 @@ interface ProjectCardProps {
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, spent, onViewDetails, onEdit, onDelete }) => {
+    const router = useRouter();
     const percent = project.budget > 0 ? (spent / project.budget) * 100 : 0;
 
     const statusVariant = (status: string) => {
@@ -30,7 +32,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, spent, onViewDetails
     return (
         <Card
             className="hover:border-slate-600 transition-colors cursor-pointer group relative"
-            onClick={() => onViewDetails(project.id)}
+            onClick={() => router.push(`/projectwork/${project.id}`)}
         >
             <div className="flex flex-col space-y-1.5 p-6 pb-3">
                 <div className="flex justify-between items-start">

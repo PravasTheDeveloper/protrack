@@ -76,20 +76,8 @@ export default function ProjectsPage() {
         );
     }
 
-    // Access Control
-    if (!userProfile.companymode) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full min-h-[60vh] space-y-6">
-                <div className="h-24 w-24 rounded-full bg-slate-800/50 flex items-center justify-center border border-slate-700">
-                    <Shield className="h-12 w-12 text-slate-400" />
-                </div>
-                <div className="text-center max-w-md px-4">
-                    <h2 className="text-xl font-semibold text-white mb-2">Company Mode Required</h2>
-                    <p className="text-slate-400">Projects can be accessed exclusively when Company Mode is activated.</p>
-                </div>
-            </div>
-        );
-    }
+    // Access Control - Allow viewing if member of projects, but restrict creation
+    const canCreateProjects = userProfile.companymode;
 
     const filteredProjects = projects.filter(project => {
         const matchesSearch = project.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -104,14 +92,16 @@ export default function ProjectsPage() {
                     <h2 className="text-3xl font-bold tracking-tight text-white">Projects</h2>
                     <p className="text-slate-400 font-medium">Manage and track all your projects.</p>
                 </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" onClick={handleManualCreate}>
-                        Manual Entry
-                    </Button>
-                    <Button onClick={() => setIsAIModalOpen(true)} className="shadow-lg shadow-emerald-900/20 bg-indigo-600 hover:bg-indigo-700 text-white border-none">
-                        <Plus className="mr-2 h-4 w-4" /> New Project (AI)
-                    </Button>
-                </div>
+                {canCreateProjects && (
+                    <div className="flex gap-3">
+                        <Button variant="outline" onClick={handleManualCreate}>
+                            Manual Entry
+                        </Button>
+                        <Button onClick={() => setIsAIModalOpen(true)} className="shadow-lg shadow-emerald-900/20 bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+                            <Plus className="mr-2 h-4 w-4" /> New Project (AI)
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">

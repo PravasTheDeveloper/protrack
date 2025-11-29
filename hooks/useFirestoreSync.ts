@@ -17,6 +17,13 @@ export interface Project {
     userId: string;
     startDate?: string;
     clientName?: string;
+    team?: {
+        userId: string;
+        role: string;
+        email: string;
+        name: string;
+        photoURL?: string;
+    }[];
 }
 
 export interface Expense {
@@ -139,15 +146,36 @@ export const useFirestoreSync = () => {
         const qProjects = query(collection(db, projectsPath), where("userId", "==", userId));
         const qExpenses = query(collection(db, expensesPath), where("userId", "==", userId));
 
-        // Listener for Projects
+        // Projects Listeners (Owned + Member)
+        let ownedProjects: Project[] = [];
+        let memberProjects: Project[] = [];
+
+        const updateProjects = () => {
+            const allProjects = [...ownedProjects, ...memberProjects];
+            // Deduplicate by ID
+            const uniqueProjects = Array.from(new Map(allProjects.map(p => [p.id, p])).values());
+            setProjects(uniqueProjects);
+        };
+
         const unsubscribeProjects = onSnapshot(qProjects, (snapshot) => {
-            const projectList = snapshot.docs.map(doc => ({
+            ownedProjects = snapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
             } as Project));
-            setProjects(projectList);
+            updateProjects();
         }, (error) => {
-            console.error("Error fetching projects:", error);
+            console.error("Error fetching owned projects:", error);
+        });
+
+        const qMemberProjects = query(collection(db, projectsPath), where("memberIds", "array-contains", userId));
+        const unsubscribeMemberProjects = onSnapshot(qMemberProjects, (snapshot) => {
+            memberProjects = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            } as Project));
+            updateProjects();
+        }, (error) => {
+            console.error("Error fetching member projects:", error);
         });
 
         // Listener for Expenses
@@ -222,6 +250,7 @@ export const useFirestoreSync = () => {
 
         return () => {
             unsubscribeProjects();
+            unsubscribeMemberProjects();
             unsubscribeExpenses();
             unsubscribeWorkfolders();
             unsubscribeUserProfile();
@@ -232,6 +261,4 @@ export const useFirestoreSync = () => {
     }, [isAuthReady, userId]);
 
     return { userId, user, userProfile, isAuthReady, projects, expenses, workfolders, teams, invitations, db, auth };
-
-    return { userId, user, userProfile, isAuthReady, projects, expenses, workfolders, teams, db, auth };
 };
